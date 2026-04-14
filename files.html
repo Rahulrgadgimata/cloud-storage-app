@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Your Files - Cloud Storage</title>
+    <meta name="description" content="Manage your cloud-stored files. Upload, preview, download, and organize your documents securely.">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+</head>
+<body>
+    <header class="site-header">
+        <div class="container header-inner">
+            <div class="brand">
+                <i class="fas fa-cloud"></i>
+                <a href="index.html">Cloud Storage</a>
+                <span class="brand-sub">Your Files</span>
+            </div>
+
+            <!-- Mobile menu toggle -->
+            <button id="mobile-menu-btn" class="mobile-menu-toggle" aria-label="Toggle menu">
+                <i class="fas fa-bars"></i>
+            </button>
+
+            <nav class="nav header-controls" id="header-nav">
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input id="search-input" type="text" placeholder="Search files...">
+                </div>
+                <select id="sort-select" class="sort-select">
+                    <option value="name-asc">Name (A-Z)</option>
+                    <option value="name-desc">Name (Z-A)</option>
+                    <option value="date-desc">Newest First</option>
+                    <option value="date-asc">Oldest First</option>
+                    <option value="size-desc">Size (Largest)</option>
+                    <option value="size-asc">Size (Smallest)</option>
+                </select>
+                <div class="user-badge" id="user-badge">
+                    <i class="fas fa-user"></i>
+                    <span id="user-email">User</span>
+                </div>
+                <button id="logout-btn" class="secondary">
+                    <i class="fas fa-sign-out-alt"></i> Sign Out
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <!-- Upload Section -->
+        <section id="upload-section" class="card reveal">
+            <div id="upload-area" class="upload-area">
+                <div class="upload-icon">
+                    <i class="fas fa-cloud-upload-alt"></i>
+                </div>
+                <h3>Drag & Drop Files Here</h3>
+                <p style="color: var(--muted); margin-bottom: 16px;">or click to browse your files</p>
+                <input type="file" id="file-input" multiple style="display: none;">
+                <button id="browse-btn">
+                    <i class="fas fa-folder-open"></i> Browse Files
+                </button>
+            </div>
+        </section>
+
+        <!-- Upload Progress -->
+        <section id="upload-progress-section" class="card reveal" style="display: none;">
+            <div class="section-title">
+                <i class="fas fa-upload"></i>
+                <span>Uploading Files</span>
+                <button id="minimize-upload" class="secondary" style="margin-left: auto; padding: 6px 10px; font-size: 0.8rem;">
+                    <i class="fas fa-minus"></i>
+                </button>
+            </div>
+            <div id="upload-progress-list"></div>
+        </section>
+
+        <!-- Files Section -->
+        <section id="files-section" class="card reveal">
+            <div class="section-title">
+                <i class="fas fa-folder"></i>
+                <span>My Files</span>
+                <span class="count" id="file-count">0</span>
+            </div>
+            <div class="files-grid" id="files-list">
+                <div class="file-card skeleton" style="min-height: 100px;"></div>
+                <div class="file-card skeleton" style="min-height: 100px;"></div>
+                <div class="file-card skeleton" style="min-height: 100px;"></div>
+            </div>
+        </section>
+    </main>
+
+    <!-- File Preview Modal -->
+    <div id="preview-modal" class="modal">
+        <div class="modal-content" style="max-width: 640px;">
+            <div style="padding: 28px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                    <h3 id="preview-filename" style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 80%;">File Preview</h3>
+                    <button id="close-preview" class="secondary" style="padding: 6px 10px; flex-shrink: 0;">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div id="preview-content" style="margin-bottom: 24px; max-height: 55vh; overflow: auto; border-radius: var(--radius-sm);">
+                    <!-- Preview content will be inserted here -->
+                </div>
+                <div style="display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap;">
+                    <button id="preview-download" class="secondary">
+                        <i class="fas fa-download"></i> Download
+                    </button>
+                    <button id="preview-delete" class="danger">
+                        <i class="fas fa-trash-alt"></i> Delete
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div id="delete-modal" class="modal">
+        <div class="modal-content" style="max-width: 420px;">
+            <div style="padding: 28px;">
+                <div style="text-align: center; margin-bottom: 20px;">
+                    <div style="width: 56px; height: 56px; border-radius: 50%; background: var(--error-soft); display: flex; align-items: center; justify-content: center; margin: 0 auto 16px;">
+                        <i class="fas fa-exclamation-triangle" style="font-size: 1.4rem; color: var(--error);"></i>
+                    </div>
+                    <h3>Delete File?</h3>
+                </div>
+                <p style="color: var(--muted); margin-bottom: 24px; text-align: center; font-size: 0.95rem;">
+                    Are you sure you want to delete <strong id="delete-filename" style="color: var(--text);"></strong>? This action cannot be undone.
+                </p>
+                <div style="display: flex; gap: 10px; justify-content: center;">
+                    <button id="cancel-delete" class="secondary" style="flex: 1; max-width: 160px;">Cancel</button>
+                    <button id="confirm-delete" class="danger" style="flex: 1; max-width: 160px;">
+                        <i class="fas fa-trash"></i> Delete
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Cloud Storage - Secure File Storage</title>
+    <meta name="description" content="Securely store, manage, and share your files in the cloud. Sign in to access your personal cloud storage.">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+</head>
+<body>
+    <header class="site-header">
+        <div class="container header-inner">
+            <div class="brand">
+                <i class="fas fa-cloud"></i> Cloud Storage
+                <span class="brand-sub">Secure Storage</span>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <div class="card login-card reveal">
+            <div class="login-header">
+                <div class="login-avatar">
+                    <i class="fas fa-user-circle"></i>
+                </div>
+                <h2>Welcome Back</h2>
+                <p>Sign in to access your files</p>
+            </div>
+
+            <form id="auth-section" onsubmit="return false;">
+                <div class="input-group">
+                    <div class="input-with-icon">
+                        <i class="fas fa-envelope"></i>
+                        <input id="email" type="email" placeholder="Your email address" required>
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <div class="input-with-icon">
+                        <i class="fas fa-lock"></i>
+                        <input id="password" type="password" placeholder="Your password" required>
+                    </div>
+                </div>
+
+                <div style="margin-top: 28px;">
+                    <button id="login-btn" type="button" style="width: 100%;">
+                        <i class="fas fa-sign-in-alt"></i> Sign In
+                    </button>
+
+                    <div class="login-divider">
+                        <span>Don't have an account?</span>
+                    </div>
+
+                    <button id="signup-btn" type="button" class="secondary" style="width: 100%;">
+                        <i class="fas fa-user-plus"></i> Create Account
+                    </button>
+                </div>
+
+                <div id="auth-msg" style="margin-top: 16px; text-align: center; min-height: 20px;"></div>
+            </form>
+        </div>
+    </main>
+
+    <script src="script.js"></script>
+</body>
+</html>
